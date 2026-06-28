@@ -1,6 +1,7 @@
+
 const User = require("../models/Usermodel")
 const bcrypt = require("bcrypt")
-
+const jwt = require("jsonwebtoken")
 
 const registerUser = async(req,res)=>{
     try{
@@ -17,6 +18,7 @@ const registerUser = async(req,res)=>{
             id:user._id,
             Username:user.name,
             email:user.email,
+            token:generate_Token(user._id)
            })
     }
     catch(err){
@@ -34,7 +36,12 @@ const loginUser = async(req,res)=>{
     if(userexists){
         const userStatus = await bcrypt.compare(password,userexists.password)
         if(userStatus){
-            res.status(200).json({message:"login successful"})
+            res.status(200).json({
+                  id:userexists._id,
+                  name:userexists.name,
+                  email:userexists.email,
+                  token:generate_Token(userexists._id)
+            })
         }
         else{
             res.status(401).json({message:"invalid credentials"})
@@ -47,7 +54,18 @@ catch(error){
 }
 }
 
+const getMe = async(req,res)=>{
+    res.status(200).json(req.user)
+}
+
+const generate_Token = (id)=>{
+    return jwt.sign({id},process.env.JWT_SECRET,{
+        expiresIn:'2h'
+    })
+}
+
 module.exports = {
     registerUser,
-    loginUser
+    loginUser,
+    getMe
 }

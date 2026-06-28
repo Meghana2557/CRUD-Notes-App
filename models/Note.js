@@ -1,5 +1,11 @@
 const mongoose = require("mongoose")
 const NoteSchema = mongoose.Schema({
+    user:{
+        type:mongoose.Schema.Types.ObjectId,
+        required:true,
+        ref:'User'
+
+    },
     title:{
         type:String,
         required:[true,"enter the title here"]
